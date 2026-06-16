@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Task Manager</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    margin:40px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+}
+
+.input-group{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+input, select{
+    padding:10px;
+    flex:1;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px;
+    margin-top:10px;
+    border:1px solid #ddd;
+    border-radius:5px;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.high{
+    border-left:5px solid red;
+}
+
+.medium{
+    border-left:5px solid orange;
+}
+
+.low{
+    border-left:5px solid green;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>TaskFlow</h1>
+
+<div class="input-group">
+<input type="text" id="taskInput" placeholder="Enter Task">
+<select id="priority">
+<option>High</option>
+<option>Medium</option>
+<option>Low</option>
+</select>
+<button onclick="addTask()">Add Task</button>
+</div>
+
+<div id="taskList"></div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks(){
+
+    let taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach((task,index)=>{
+
+        let div = document.createElement("div");
+        div.className = "task " + task.priority.toLowerCase();
+
+        div.innerHTML = `
+        <span class="${task.completed ? 'completed':''}">
+        ${task.name} (${task.priority})
+        </span>
+
+        <div>
+        <button onclick="toggleTask(${index})">✔</button>
+        <button onclick="deleteTask(${index})">🗑</button>
+        </div>
+        `;
+
+        taskList.appendChild(div);
+    });
+}
+
+function addTask(){
+
+    let taskInput = document.getElementById("taskInput");
+    let priority = document.getElementById("priority").value;
+
+    if(taskInput.value.trim()===""){
+        alert("Enter a task");
+        return;
+    }
+
+    tasks.push({
+        name:taskInput.value,
+        priority:priority,
+        completed:false
+    });
+
+    saveTasks();
+    renderTasks();
+
+    taskInput.value="";
+}
+
+function deleteTask(index){
+    tasks.splice(index,1);
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(index){
+    tasks[index].completed=!tasks[index].completed;
+    saveTasks();
+    renderTasks();
+}
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
